@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Информатика. Игра "Угадай расширение"</title>
+    <style>
+        body {
+            background: #fcf6ed;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .container {
+            max-width: 570px;
+            margin: 40px auto;
+            background: #fff8ec;
+            border-radius: 18px;
+            box-shadow: 0 3px 22px #e9e1d0a8;
+            padding: 32px 32px 28px 32px;
+        }
+        h2 {
+            margin-bottom: 10px;
+            color: #754d26;
+            letter-spacing: 1px;
+        }
+        .score {
+            font-size: 18px;
+            color: #a88853;
+            margin: 8px 0 20px 0;
+        }
+        .question-block {
+            padding: 22px;
+            border-radius: 10px;
+            background: #fffbf4;
+            margin-bottom: 14px;
+            font-size: 21px;
+            color: #5a4321;
+            box-shadow: 0 1px 5px #efdccd54;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-bottom: 18px;
+        }
+        .option-btn {
+            background: #fae5b7;
+            color: #543c1c;
+            border: none;
+            padding: 11px 8px;
+            border-radius: 7px;
+            font-size: 19px;
+            cursor: pointer;
+            transition: background 0.22s, color 0.22s, box-shadow 0.15s;
+        }
+        .option-btn:hover, .option-btn:focus {
+            background: #f6d684;
+            color: #37240e;
+            box-shadow: 0 0 5px #eadaac;
+            outline: none;
+        }
+        .option-btn[disabled] {
+            opacity: 0.8;
+            cursor: default;
+        }
+        .result {
+            min-height: 32px;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+        .result.correct {
+            color: #219331;
+            background: #e6f7d8;
+            border-radius: 7px;
+            display: inline-block;
+            padding: 3px 14px;
+        }
+        .result.wrong {
+            color: #a82424;
+            background: #fde7e2;
+            border-radius: 7px;
+            display: inline-block;
+            padding: 3px 14px;
+        }
+        #restart {
+            padding: 8px 32px;
+            background: #e8c36f;
+            border-radius: 7px;
+            border: none;
+            font-size: 18px;
+            color: #6b551b;
+            margin-top: 8px;
+            cursor: pointer;
+            transition: background 0.21s, color 0.21s;
+            display: none;
+        }
+        #restart:hover {
+            background: #f2d08b;
+            color: #493a10;
+        }
+        #errors {
+            background: #fbf2ed;
+            border-radius: 10px;
+            padding: 13px 10px;
+            margin-top: 17px;
+            max-height: 140px;
+            overflow-y: auto;
+            color: #7d3d16;
+        }
+        #errors b { color: #a82424; }
+        @media (max-width: 600px) {
+            .container {
+                padding: 18px 6vw 20px 6vw;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Информатика. Игра "Угадай расширение"</h2>
+    <div class="score">
+        Раунд <span id="round">1</span> из 12 | Очки: <span id="score">0</span>
+    </div>
+    <div class="question-block" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="result" id="result"></div>
+    <button id="restart" onclick="startGame()">Начать заново</button>
+    <div id="errors"></div>
+</div>
+<script>
+const QUESTIONS = [
+    {
+        q: "Для какой из приведённых задач наиболее подходит <b>графический формат PNG</b>?",
+        options: [
+"Сохранение скриншота с программным кодом для отчёта",
+            "Монтаж видеоролика",
+            "Редактирование музыкальной дорожки",
+            "Создание архива документов"
+        ],
+        answer: 0
+    },
+    {
+        q: "В каком формате лучше всего сохранить <b>чёрно-белый логотип</b> для сайта?",
+        options: [
+            "BMP",
+            "JPEG",
+            "PNG",
+            "MP3"
+        ],
+        answer: 2
+    },
+    {
+        q: "В каком формате логичнее сохранить <b>отсканированный текстовый документ</b> чтобы легко пересылать по почте?",
+        options: [
+            "PDF",
+            "PSD",
+            "WAV",
+            "GIF"
+        ],
+        answer: 0
+    },
+    {
+        q: "Какой тип файла чаще всего используют для <b>электронных таблиц</b>?",
+        options: [
+            "XLSX",
+            "BMP",
+            "MP4",
+            "JPEG"
+        ],
+        answer: 0
+    },
+    {
+        q: "Какой формат файла лучше выбрать для <b>векторной схемы</b>?",
+        options: [
+            "SVG",
+            "JPEG",
+            "TXT",
+            "MP3"
+        ],
+        answer: 0
+    },
+    {
+        q: "Какой формат идеален для <b>прослушивания музыки на телефоне</b>?",
+        options: [
+            "TXT",
+            "MP3",
+            "JPG",
+            "AVI"
+        ],
+        answer: 1
+    },
+    {
+        q: "В каком формате, как правило, сохраняют <b>цветные фотографии</b>?",
+        options: [
+            "DOCX",
+            "PNG",
+            "JPG (JPEG)",
+            "ZIP"
+        ],
+        answer: 2
+    },
+    {
+        q: "Какой тип файла предназначен для <b>архивирования большого количества документов</b>?",
+        options: [
+            "ZIP",
+            "TXT",
+            "BMP",
+            "PPTX"
+        ],
+        answer: 0
+    },
+    {
+        q: "В каком формате логичнее всего хранить <b>текст сочинения</b>?",
+        options: [
+            "HTML",
+            "MP4",
+            "DOCX",
+            "WAV"
+        ],
+        answer: 2
+    },
+    {
+        q: "Какой тип файла предназначен для <b>просмотра презентаций</b>?",
+        options: [
+            "ZIP",
+            "PPTX",
+            "XLS",
+            "MP3"
+        ],
+        answer: 1
+    },
+    {
+        q: "В каком формате обычно сохраняют <b>аудиозаписи высокого качества</b>?",
+        options: [
+            "MP3",
+            "WAV",
+            "TXT",
+            "XLS"
+        ],
+        answer: 1
+    },
+    {
+        q: "Какой тип файла предпочтительнее для <b>хранения анимационных баннеров</b> на сайтах?",
+        options: [
+            "WAV",
+            "AVI",
+            "GIF",
+            "BMP"
+        ],
+        answer: 2
+    },
+    {
+        q: "Какой формат используется для <b>видеороликов</b>?",
+        options: [
+            "MP3",
+            "DOCX",
+            "AVI",
+            "JPG"
+        ],
+        answer: 2
+    },
+    {
+        q: "В каком формате лучше сохранить <b>текст для дальнейшего машинного анализа</b>?",
+        options: [
+            "PNG",
+            "TXT",
+            "JPEG",
+            "ZIP"
+        ],
+        answer: 1
+    }
+];
+// при запуске вопросы перемешиваются
+let questions = [];
+let round = 1, score = 0, totalRounds = 12;
+let errors = [];
+
+function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+}
+function startGame() {
+    questions = QUESTIONS.slice();
+    shuffle(questions);
+    questions = questions.slice(0, totalRounds); // берем первые 12
+    round = 1;
+    score = 0;
+    errors = [];
+    document.getElementById("score").textContent = score;
+    document.getElementById("round").textContent = round;
+    document.getElementById("restart").style.display = "none";
+    document.getElementById("result").textContent = "";
+    document.getElementById('errors').innerHTML = "";
+    showQuestion();
+}
+function showQuestion() {
+    const q = questions[round - 1];
+    document.getElementById("question").innerHTML = q.q;
+let opsHTML = '';
+    for(let i=0; i<q.options.length; i++) {
+        opsHTML += `<button class="option-btn" onclick="selectOption(${i})">${q.options[i]}</button>`;
+    }
+    document.getElementById("options").innerHTML = opsHTML;
+    document.getElementById("result").textContent = "";
+}
+function selectOption(selected) {
+    const q = questions[round-1];
+    // Блокируем кнопки
+    Array.from(document.getElementsByClassName('option-btn')).forEach(b=>b.disabled=true);
+    let resultDiv = document.getElementById("result");
+    if(selected === q.answer) {
+        resultDiv.innerHTML = `<span class="correct">Верно!</span>`;
+        score++;
+        document.getElementById("score").textContent = score;
+    } else {
+        resultDiv.innerHTML = `<span class="wrong">Неверно. Правильный ответ: <b>${q.options[q.answer]}</b></span>`;
+        errors.push({
+            q: q.q.replace(/<[^>]*>/g, ""),
+            wrong: q.options[selected],
+            right: q.options[q.answer]
+        });
+        showErrors();
+    }
+    setTimeout(()=>{
+        round++;
+        document.getElementById("round").textContent = Math.min(round, totalRounds);
+        if(round <= totalRounds) {
+            showQuestion();
+        } else {
+            endGame();
+        }
+    }, 1100);
+}
+function endGame() {
+    document.getElementById("result").innerHTML += `<br><b>Ваш итоговый результат: ${score} из ${totalRounds}</b>`;
+    document.getElementById("restart").style.display = "block";
+    document.getElementById("options").innerHTML = "";
+}
+function showErrors() {
+    if(errors.length === 0) {
+        document.getElementById("errors").innerHTML = "";
+        return;
+    }
+    let html = "<b>Ошибки:</b><ul style='margin: 8px 0;'>";
+    errors.forEach(e=>{
+        html += `<li>${e.q}<br> Ваш ответ: <b>${e.wrong}</b> | Верно: <b>${e.right}</b></li>`;
+    });
+    html += "</ul>";
+    document.getElementById("errors").innerHTML = html;
+}
+startGame();
+</script>
+</body>
+</html>
